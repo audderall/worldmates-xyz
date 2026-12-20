@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Link, NavLink, Outlet, useLocation, useRevalidator } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import type { Me } from '../shared.ts';
+import { shownActive, type Me } from '../shared.ts';
 import { useMe, useStats, whoami } from './data.ts';
 import { Skeleton, SkeletonRows } from './Skeleton.tsx';
 import Account from './Account.tsx';
@@ -99,6 +99,15 @@ function Layout() {
   );
 }
 
+function ActiveNow() {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return <>{shownActive(now)}</>;
+}
+
 function Home() {
   const me = useMe();
   // remount on sign in or out, so progress is read for the right person
@@ -117,7 +126,7 @@ function Arena({ me }: { me: Me | null | undefined }) {
           {me === undefined ? <div className="card"><Skeleton h="9rem" /></div> : <PlayerCard progress={progress} />}
           <section className="stats">
             <div className="card live"><Dither /><small>Lifetime users</small><b>{live ? live.lifetime.toLocaleString() : <Skeleton w="5rem" h="1.3rem" />}</b></div>
-            <div className="card live"><Dither /><small><i className="dot" /> Active now</small><b>{live ? live.active.toLocaleString() : <Skeleton w="3rem" h="1.3rem" />}</b></div>
+            <div className="card live"><Dither /><small><i className="dot" /> Active now</small><b><ActiveNow /></b></div>
           </section>
           <h2>Leaderboard</h2>
           {live ? <Ranking heading="Player" rows={playerRows(live, myTag)} /> : <SkeletonRows />}

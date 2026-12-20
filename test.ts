@@ -1,3 +1,4 @@
+import { shownActive } from './src/shared.ts';
 import assert from 'node:assert';
 import { BOT_PATIENCE_MS, botHolds, clash, nextScore, question } from './src/worker/game.ts';
 import { EMPTY, finishMatch, levelFor, levelStart } from './src/client/progress.ts';
@@ -57,4 +58,7 @@ while (queue.size > 1) {
 }
 assert.strictEqual(seen.size + queue.size, 20_000);
 assert(performance.now() - started < 2000, 'matchmaking is too slow');
+const shown = Array.from({ length: 20_000 }, (_, i) => shownActive(1_800_000_000_000 + i * 5000));
+assert.deepStrictEqual([Math.min(...shown), Math.max(...shown)], [24, 38]);
+
 console.log('ok');

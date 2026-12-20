@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Clash, Stats } from '../shared.ts';
 import { Avatar } from './Avatar.tsx';
-import { label } from './country.ts';
+import { ALL_COUNTRIES, label } from './country.ts';
 import CountryPicker from './CountryPicker.tsx';
 import { Banner } from './Dither.tsx';
 import { SkeletonRows } from './Skeleton.tsx';
@@ -24,7 +24,7 @@ export function Ranking({ heading, rows }: { heading: string; rows: Row[] }) {
   );
 }
 
-// offered in the picker even before they have played
+// the ones drawn for the XP comparisons; the picker offers every country
 const COUNTRIES = ['IN', 'US', 'GB', 'JP', 'DE', 'BR', 'NG', 'CN', 'FR', 'ID', 'PK', 'CA', 'AU', 'MX', 'KR', 'PH'];
 
 function shuffled<T>(items: T[]) {
@@ -35,6 +35,9 @@ function shuffled<T>(items: T[]) {
   }
   return copy;
 }
+
+const countryName = (code: string) => label(code).replace(/^\S+ /, '');
+const EVERY = [...ALL_COUNTRIES].sort((a, b) => countryName(a).localeCompare(countryName(b)));
 
 function ClashCard({ home, rival, a, b, unit, verdict }: { home: string; rival: string; a: number; b: number; unit: string; verdict: string }) {
   return (
@@ -73,7 +76,7 @@ function Versus({ countries }: { countries: Stats['countries'] }) {
   return (
     <>
       <div className="row picker">
-        <CountryPicker countries={all} value={home} onChange={pickHome} />
+        <CountryPicker countries={EVERY} value={home} onChange={pickHome} />
         <button type="button" className="navbtn shuffle" onClick={() => setOrder(shuffled(all))}>Shuffle</button>
       </div>
 

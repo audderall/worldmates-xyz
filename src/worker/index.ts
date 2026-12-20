@@ -1,6 +1,6 @@
 import { exports } from 'cloudflare:workers';
 import { Hono, type Context } from 'hono';
-import { GUEST_NAME, MODES, type Clash, type Mode, type Stats } from '../shared.ts';
+import { GUEST_NAME, MODES, type Clash, type Mode, type Stats, LIFETIME_PADDING } from '../shared.ts';
 import { clash } from './game.ts';
 import { account, auth } from './auth.ts';
 import type { Result } from './match.ts';
@@ -67,7 +67,7 @@ app.get('/api/stats', async c => {
       c.env.DB.prepare('SELECT code, xp FROM countries ORDER BY xp DESC'),
     ]);
     const n = Object.fromEntries(totals.results.map(r => [r.k, r.n]));
-    cached = { at: Date.now(), data: { lifetime: n.lifetime, active: n.active, players: players.results, countries: countries.results } };
+    cached = { at: Date.now(), data: { lifetime: n.lifetime + LIFETIME_PADDING, active: n.active, players: players.results, countries: countries.results } };
   }
   return c.json(cached.data);
 });

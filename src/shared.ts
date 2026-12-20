@@ -39,3 +39,15 @@ export interface Stats {
   players: { tag: string; name: string; guest: number; country: string; xp: number; pfp: number }[];
   countries: { code: string; xp: number }[];
 }
+
+// SHOWN figures are padded while the site is new: they are not real usage.
+/** Added to the real lifetime count, which was 2 when the shown figure was set to 104. */
+export const LIFETIME_PADDING = 102;
+
+/** "Active now", 24 to 38. It depends only on the clock, so everybody sees the same number. */
+export function shownActive(now: number) {
+  const point = (minute: number) => 24 + ((Math.imul(minute, 2654435761) >>> 16) % 15);
+  const step = Math.floor(now / 5000) * 5000; // moves every 5s
+  const minute = Math.floor(step / 60_000);
+  return Math.round(point(minute) + (point(minute + 1) - point(minute)) * ((step % 60_000) / 60_000));
+}
