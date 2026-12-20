@@ -135,7 +135,6 @@ function Arena({ me }: { me: Me | null | undefined }) {
           </section>
           <h2>Leaderboard</h2>
           {live ? <Ranking heading="Player" rows={playerRows(live, myTag)} /> : <SkeletonRows />}
-          <p className="note">Includes sample players and scores while we are new.</p>
         </aside>
       </div>
     </>

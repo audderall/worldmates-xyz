@@ -112,7 +112,6 @@ export default function Leaderboard({ stats, myTag }: { stats?: Stats; myTag?: s
   return (
     <>
       <Banner title="Leaderboard">Every match adds XP to you and your flag.</Banner>
-      <p className="note">Includes sample players and scores while we are new.</p>
       <div className="boards">
         <section>
           <h2>Top players</h2>
