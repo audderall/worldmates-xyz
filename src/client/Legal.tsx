@@ -5,7 +5,7 @@ const UPDATED = '20 December 2026';
 export function Privacy() {
   return (
     <>
-      <Banner title="Privacy policy">Last updated {UPDATED}</Banner>
+      <Banner title="Privacy policy" lively>Last updated {UPDATED}</Banner>
       <article className="card legal">
         <h2>What we store</h2>
         <ul>
@@ -30,7 +30,7 @@ export function Privacy() {
 export function Terms() {
   return (
     <>
-      <Banner title="Terms of use">Last updated {UPDATED}</Banner>
+      <Banner title="Terms of use" lively>Last updated {UPDATED}</Banner>
       <article className="card legal">
         <h2>Computer players</h2>
         <p>If no one is waiting, your rival may be a computer player with a made-up name and country. Matches against them earn you XP, but they are not counted as users or on any leaderboard.</p>
