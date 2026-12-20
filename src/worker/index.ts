@@ -4,6 +4,7 @@ import { GUEST_NAME, MODES, type Clash, type Mode, type Stats, LIFETIME_PADDING 
 import { clash } from './game.ts';
 import { account, auth } from './auth.ts';
 import type { Result } from './match.ts';
+import { withSample } from './sample.ts';
 
 export { Match } from './match.ts';
 export { Matchmaker } from './matchmaker.ts';
@@ -67,7 +68,7 @@ app.get('/api/stats', async c => {
       c.env.DB.prepare('SELECT code, xp FROM countries ORDER BY xp DESC'),
     ]);
     const n = Object.fromEntries(totals.results.map(r => [r.k, r.n]));
-    cached = { at: Date.now(), data: { lifetime: n.lifetime + LIFETIME_PADDING, active: n.active, players: players.results, countries: countries.results } };
+    cached = { at: Date.now(), data: withSample({ lifetime: n.lifetime + LIFETIME_PADDING, active: n.active, players: players.results, countries: countries.results }) };
   }
   return c.json(cached.data);
 });
