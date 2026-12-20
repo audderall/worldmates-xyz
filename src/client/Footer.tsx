@@ -1,26 +1,23 @@
-import { Link } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import { Dither } from './Dither.tsx';
 
 export default function Footer() {
   return (
     <footer>
-      <Dither />
       <div className="foot">
-        <div className="wrap">
-          <div>
-            <p className="logo"><img src="/logo.svg" alt="" width="40" height="40" />worldmates</p>
-            <p className="note">Quick maths, worldwide. One rival, one clock, four choices.</p>
-          </div>
-          <nav aria-label="Footer">
-            <Link className="navbtn board" to="/leaderboard">Leaderboard</Link>
-            <Link className="navbtn login" to="/login">Log in</Link>
-            <Link className="navbtn signup" to="/signup">Sign up</Link>
-            <Link to="/privacy">Privacy policy</Link>
-            <Link to="/terms">Terms of use</Link>
-          </nav>
+        <div>
+          <Link className="logo" to="/"><img src="/logo.svg" alt="" width="48" height="48" />worldmates</Link>
+          <p>Quick maths, worldwide. One rival, one clock, four choices.</p>
         </div>
-        <p className="wrap note">© {new Date().getFullYear()} worldmates · PRESS PLAY TO CONTINUE ▮</p>
+        <nav aria-label="Footer">
+          <NavLink className="navbtn board" to="/leaderboard">Leaderboard</NavLink>
+          <NavLink className="navbtn shuffle" to="/team">Team</NavLink>
+          <NavLink className="navbtn login" to="/privacy">Privacy</NavLink>
+          <NavLink className="navbtn signup" to="/terms">Terms</NavLink>
+        </nav>
       </div>
+      <p className="copy">© {new Date().getFullYear()} worldmates · PRESS PLAY TO CONTINUE ▮</p>
+      <Dither />
     </footer>
   );
 }
