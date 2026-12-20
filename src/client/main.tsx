@@ -11,6 +11,7 @@ import Footer from './Footer.tsx';
 import { Privacy, Terms } from './Legal.tsx';
 import { Dither } from './Dither.tsx';
 import Play from './Play.tsx';
+import Team from './Team.tsx';
 import Leaderboard, { playerRows, Ranking } from './Leaderboard.tsx';
 import PlayerCard from './PlayerCard.tsx';
 import { load } from './progress.ts';
@@ -154,6 +155,7 @@ const router = createBrowserRouter([
       { path: '/login', element: <Account key="login" signUp={false} /> },
       { path: '/signup', element: <Account key="signup" signUp /> },
       { path: '/battle/:mode', Component: Battle },
+      { path: '/team', Component: Team },
       { path: '/privacy', Component: Privacy },
       { path: '/terms', Component: Terms },
       { path: '/leaderboard', Component: Boards },
