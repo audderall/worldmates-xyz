@@ -297,10 +297,14 @@ a.phone-only { display: none; }
 .banner.lively { padding-block: 2.5rem; }
 
 /* team page */
-.team { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; max-width: 48rem; margin: 0 auto; padding: 0; list-style: none; text-align: center; }
+.team { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 1rem; max-width: 48rem; margin: 0 auto; padding: 0; list-style: none; text-align: center; }
 .team h2 { margin: .5rem 0 0; font-size: 1.25rem; }
 .team a { display: block; }
 .team img { border-radius: 22%; border: 4px solid var(--accent); box-shadow: 0 .4rem 0 color-mix(in srgb, var(--accent), #000 40%); transition: transform .15s; }
 .team a:hover img { transform: translateY(-.3rem) rotate(-3deg); }
 .team .card.live { padding-bottom: 5rem; }
 .team .card.live > .dither { height: 5rem; }
+.address { margin-top: 1rem; }
+.address code { display: block; overflow-wrap: anywhere; font-size: .8rem; margin: .25rem 0 .75rem; }
+.address .row { justify-content: center; gap: .5rem; }
+.team a.pump { display: inline-block; margin-top: .75rem; }
