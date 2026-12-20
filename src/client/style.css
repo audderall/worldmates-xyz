@@ -296,3 +296,4 @@ a.phone-only { display: none; }
 .faces button { min-width: 0; }
 .menu .row h2 { margin: 0; }
 .menu .row { margin-bottom: .75rem; }
+.banner.lively { padding-block: 2.5rem; }
