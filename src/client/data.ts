@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { useRouteLoaderData } from 'react-router';
 import type { Me, Stats } from '../shared.ts';
-import { withSample } from './sample.ts';
 
 // who was signed in last time, so the header is right before the server answers
 const lastMe = (): Me | null | undefined => {
@@ -40,7 +39,7 @@ export function useStats() {
       try {
         const res = await fetch('/api/stats');
         if (!res.ok) return;
-        cache = withSample(await res.json());
+        cache = (await res.json()) as Stats;
         if (!gone) setStats(cache);
       } catch {} // keep what we have; the next tick tries again
     };
