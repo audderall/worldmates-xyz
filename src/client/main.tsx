@@ -60,7 +60,11 @@ function SoundButton() {
     localStorage.muted = off ? '' : '1';
     setOff(!off);
   };
-  return <button type="button" aria-pressed={!off} onClick={toggle}>Sound {off ? 'off' : 'on'}</button>;
+  const action = off ? 'Turn sound on' : 'Turn sound off';
+  // a pixel speaker, with waves when on and a cross when off
+  return <button type="button" className="theme" onClick={toggle} aria-label={action} title={action}><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
+    <path d={'M1 5h3v6H1zM4 4h2v8H4zM6 2h2v12H6z' + (off ? 'M9 5h2v2H9zM13 5h2v2h-2zM11 7h2v2h-2zM9 9h2v2H9zM13 9h2v2h-2z' : 'M10 5h2v6h-2zM13 2h2v12h-2z')} />
+  </svg></button>;
 }
 
 function Header() {
