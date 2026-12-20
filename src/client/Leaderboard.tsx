@@ -129,4 +129,4 @@ export default function Leaderboard({ stats, myTag }: { stats?: Stats; myTag?: s
 }
 
 export const playerRows = (stats: Stats, myTag?: string): Row[] =>
-  stats.players.map(p => ({ key: p.tag, xp: p.xp, me: p.tag === myTag, pfp: p.pfp, label: `${label(p.country, false)} ${p.name}${p.guest ? ' (guest)' : ''}` }));
+  stats.players.map(p => ({ key: p.tag, xp: p.xp, me: p.tag === myTag, pfp: p.pfp, label: `${label(p.country, false)} @${p.name}${p.guest ? ' (guest)' : ''}` }));
