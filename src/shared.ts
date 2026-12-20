@@ -7,7 +7,6 @@ export type Mode = `${Op}-${Duration}`;
 export const MODES: Mode[] = OPS.flatMap(op => DURATIONS.map(d => `${op}-${d}` as const));
 
 export const USERNAME = /^[A-Za-z0-9_]{3,16}$/;
-export const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,185}\.[^\s@]{2,}$/;
 export const PASSWORD = /^.{8,128}$/;
 export const GUEST_NAME = /^[\p{L}\p{N}_ -]{2,16}$/u;
 export const AVATARS = 100_000;

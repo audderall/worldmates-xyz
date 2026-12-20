@@ -1,11 +1,8 @@
 import { Hono, type Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
-import { randomBytes, randomInt, scrypt, timingSafeEqual, createHash } from 'node:crypto';
-import { EMAIL, PASSWORD, USERNAME, type Me } from '../shared.ts';
+import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
+import { PASSWORD, USERNAME, type Me } from '../shared.ts';
 
-const CODE_MS = 15 * 60_000;
-const CODE_TRIES = 5;
-const FROM = { email: 'verify@worldmates.xyz', name: 'worldmates' };
 const SESSION_S = 60 * 60 * 24 * 30;
 const COOKIE = 'session';
 
@@ -48,67 +45,32 @@ async function fields(c: Context<App>) {
   const body = (await c.req.json().catch(() => null)) as Record<string, unknown> | null;
   const text = (key: string) => (typeof body?.[key] === 'string' ? (body[key] as string).trim() : '');
   const password = typeof body?.password === 'string' ? body.password : ''; // spaces count
-  return { username: text('username'), email: text('email').toLowerCase(), code: text('code'), guestId: text('guestId'), password };
+  return { username: text('username'), guestId: text('guestId'), password };
 }
 
-const mail = (c: Context<App>, to: string, subject: string, text: string) =>
-  c.env.EMAIL.send({ from: FROM, to, subject, text, html: `<p style="font:16px sans-serif">${text}</p>` });
-
-// Step 1: nothing is created until the mailbox proves it can receive the code.
+// ponytail: no email check or password reset. Restore the mailed code (in git history) on Workers Paid.
 auth.post('/signup', async c => {
-  const { username, email, password } = await fields(c);
-  if (!USERNAME.test(username) || !EMAIL.test(email) || !PASSWORD.test(password)) {
-    return c.json({ error: 'Username: 3-16 letters, numbers or _. A real email. Password: 8 characters or more.' }, 400);
+  const { username, password, guestId } = await fields(c);
+  if (!USERNAME.test(username) || !PASSWORD.test(password)) {
+    return c.json({ error: 'Username: 3-16 letters, numbers or _. Password: 8 characters or more.' }, 400);
   }
-  // also limit per mailbox, so nobody can be flooded from many addresses
-  if (!(await c.env.AUTH_LIMIT.limit({ key: email })).success) return c.json({ error: 'Too many tries. Wait a minute.' }, 429);
-  const taken = await c.env.DB.prepare('SELECT username = ?1 AS name FROM users WHERE username = ?1 OR email = ?2 ORDER BY name DESC')
-    .bind(username, email).first<{ name: number }>();
-  if (taken?.name) return c.json({ error: 'That username is taken' }, 409);
-
-  const code = String(randomInt(1_000_000)).padStart(6, '0');
-  try {
-    // an address that already has an account gets the same reply, so sign-up does not reveal who is registered
-    if (taken) await mail(c, email, 'You already have a worldmates account', 'Someone tried to sign up with this address. Log in with your existing account instead.');
-    else {
-      const salt = randomBytes(16);
-      const hash = await derive(password, salt);
-      await c.env.DB.prepare('INSERT OR REPLACE INTO pending (email, username, salt, hash, code, expires) VALUES (?, ?, ?, ?, ?, ?)')
-        .bind(email, username, salt.toString('hex'), hash.toString('hex'), sha(code), Date.now() + CODE_MS).run();
-      await mail(c, email, `${code} is your worldmates code`, `Your worldmates code is ${code}. It works for 15 minutes.`);
-    }
-  } catch (error) {
-    console.error('sign-up email failed', error);
-    return c.json({ error: 'We could not send the email. Try again later.' }, 502);
-  }
-  // import.meta.env.DEV is false in the built Worker, so the code never leaves production
-  return c.json({ ok: true, devCode: import.meta.env.DEV && !taken ? code : undefined });
-});
-
-// Step 2
-auth.post('/verify', async c => {
-  const { email, code, guestId } = await fields(c);
-  // counting the try in the same statement stops parallel guessing
-  const pending = await c.env.DB.prepare('UPDATE pending SET attempts = attempts + 1 WHERE email = ? AND expires > ? AND attempts < ? RETURNING *')
-    .bind(email, Date.now(), CODE_TRIES).first<{ username: string; salt: string; hash: string; code: string }>();
-  if (!pending || !timingSafeEqual(Buffer.from(sha(code)), Buffer.from(pending.code))) {
-    return c.json({ error: 'Wrong or expired code. Sign up again for a new one.' }, 400);
-  }
+  const salt = randomBytes(16);
+  const hash = await derive(password, salt);
   const playerId = crypto.randomUUID(); // never sent to the browser
-  const made = await c.env.DB.prepare('INSERT OR IGNORE INTO users (username, player_id, salt, hash, email) VALUES (?, ?, ?, ?, ?)')
-    .bind(pending.username, playerId, pending.salt, pending.hash, email).run();
-  if (!made.meta.changes) return c.json({ error: 'That username was just taken. Sign up with another.' }, 409);
-  await c.env.DB.prepare('DELETE FROM pending WHERE email = ?').bind(email).run();
+  // one statement, so two people cannot take the same name
+  const made = await c.env.DB.prepare('INSERT OR IGNORE INTO users (username, player_id, salt, hash) VALUES (?, ?, ?, ?)')
+    .bind(username, playerId, salt.toString('hex'), hash.toString('hex')).run();
+  if (!made.meta.changes) return c.json({ error: 'That username is taken' }, 409);
   // keep the XP earned as a guest; only the browser that earned it knows that id
   await c.env.DB.prepare('UPDATE players SET id = ?, name = ?, guest = 0 WHERE id = ? AND guest = 1')
-    .bind(playerId, pending.username, guestId).run();
-  await startSession(c, pending.username);
-  return c.json({ ok: true, username: pending.username });
+    .bind(playerId, username, guestId).run();
+  await startSession(c, username);
+  return c.json({ ok: true, username });
 });
 
 auth.post('/signin', async c => {
-  const { username, password } = await fields(c); // username may also be the email
-  const user = await c.env.DB.prepare('SELECT username, salt, hash FROM users WHERE username = ?1 OR email = lower(?1)')
+  const { username, password } = await fields(c);
+  const user = await c.env.DB.prepare('SELECT username, salt, hash FROM users WHERE username = ?')
     .bind(username).first<{ username: string; salt: string; hash: string }>();
   // hash even for an unknown user, so response time does not reveal who exists
   const key = await derive(password.slice(0, 128), Buffer.from(user?.salt ?? '00'.repeat(16), 'hex'));

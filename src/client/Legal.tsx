@@ -10,16 +10,16 @@ export function Privacy() {
         <h2>What we store</h2>
         <ul>
           <li><b>Guests:</b> a random player ID, the name and profile picture you pick, and your match XP.</li>
-          <li><b>Accounts:</b> your username, email address and a salted hash of your password. We never store the password itself. Your picture and match XP are stored too.</li>
+          <li><b>Accounts:</b> your username and a salted hash of your password. We never store the password itself. Your picture and match XP are stored too.</li>
           <li><b>Your country</b>, worked out by Cloudflare from your connection.</li>
           <li><b>Your IP address</b> is used to limit sign-up and log-in attempts.</li>
         </ul>
         <h2>What others can see</h2>
-        <p>Your player name, profile picture, country and XP can appear on the public leaderboard and to your rival during a match. Your email is never shown.</p>
+        <p>Your player name, profile picture, country and XP can appear on the public leaderboard and to your rival during a match.</p>
         <h2>Cookies and browser storage</h2>
         <p>Logging in sets one cookie that lasts 30 days. Your browser also keeps your guest ID, guest name, picture, theme, sound setting, level and streaks. There are no advertising or analytics cookies.</p>
         <h2>Who processes it</h2>
-        <p>The service runs on Cloudflare, which hosts it, stores the data, sends the verification email and keeps sampled technical logs. We do not sell your data.</p>
+        <p>The service runs on Cloudflare, which hosts it, stores the data and keeps sampled technical logs. We do not sell your data.</p>
         <h2>How long, and deletion</h2>
         <p>Account and leaderboard data is kept until it is deleted. Unconfirmed sign-ups and expired sessions are removed automatically. There is no self-service deletion yet, so ask the operator of this site.</p>
       </article>
