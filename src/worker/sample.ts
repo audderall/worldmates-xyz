@@ -31,9 +31,13 @@ export function withSample(stats: Stats): Stats {
     .filter(code => code !== 'IN')
     .map(code => ({ code, xp: (real.get(code) ?? 0) + (countries.find(c => c.code === code)?.xp ?? 0) }));
   const india = Math.max(...others.map(c => c.xp)) + lead + (real.get('IN') ?? 0);
+  // kwynx always holds 2nd place, with XP between the players either side.
+  const table = [...stats.players, ...players].filter(p => p.name.toLowerCase() !== 'kwynx').sort((a, b) => b.xp - a.xp);
+  const xp = Math.round((table[0].xp + table[1].xp) / 20) * 10;
+  table.splice(1, 0, { tag: 'sample-kwynx', name: 'kwynx', guest: 0, country: 'IN', pfp: 4242, xp });
   return {
     ...stats,
     countries: [{ code: 'IN', xp: india }, ...others].sort((a, b) => b.xp - a.xp),
-    players: [...stats.players, ...players].sort((a, b) => b.xp - a.xp).slice(0, 10),
+    players: table.slice(0, 10),
   };
 }
