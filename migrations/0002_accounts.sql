@@ -1,0 +1,10 @@
+ALTER TABLE players ADD COLUMN name TEXT;
+ALTER TABLE players ADD COLUMN guest INTEGER NOT NULL DEFAULT 1;
+CREATE TABLE users (
+  username TEXT PRIMARY KEY COLLATE NOCASE,
+  player_id TEXT NOT NULL UNIQUE,
+  salt TEXT NOT NULL,
+  hash TEXT NOT NULL
+);
+CREATE TABLE sessions (token TEXT PRIMARY KEY, username TEXT NOT NULL, expires INTEGER NOT NULL);
+CREATE INDEX sessions_expires ON sessions (expires);

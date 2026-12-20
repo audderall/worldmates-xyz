@@ -1,0 +1,31 @@
+{
+  "name": "worldmates-xyz",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run db:local && vite",
+    "db:local": "cf d1 migrations apply 0437deab-237e-4cdd-872e-a82344edb9b9 --local",
+    "check": "tsc",
+    "build": "tsc && vite build",
+    "deploy": "npm run build && cf d1 migrations apply 0437deab-237e-4cdd-872e-a82344edb9b9 && cf deploy --prebuilt",
+    "test": "node test.ts",
+    "test:load": "node load.ts"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "hono": "^5.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "cf": "^1.2.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}
