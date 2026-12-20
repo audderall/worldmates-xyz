@@ -16,8 +16,11 @@ const RAMPS: Record<string, Ramp[]> = {
 };
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const CELL = 10; // css px per pixel
+// 3x3 pixel maths signs that float up through the lively version
+const SIGNS = ['010111010', '000111000', '101010101', '111000111'];
 
-export function Dither() {
+/** `lively` moves faster, in taller waves, with maths signs rising out of them. */
+export function Dither({ lively = false }: { lively?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current!, ctx = cv.getContext('2d')!;
@@ -29,17 +32,32 @@ export function Dither() {
     };
     const draw = (t: number) => {
       const img = ctx.createImageData(w, h);
+      const time = t;
+      if (lively) t *= 2.2;
       const ramps = RAMPS[document.documentElement.dataset.theme ?? 'dark'] ?? RAMPS.dark;
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const b = BAYER[(y & 3) * 4 + (x & 3)] / 16 - 0.5;
         const noise = 0.5 + 0.25 * Math.sin(x * 0.17 + t * 0.7 + Math.sin(y * 0.09 + t * 0.5) * 2) + 0.25 * Math.sin(y * 0.12 - t * 0.6 + Math.sin(x * 0.08 - t * 0.3) * 3);
         const edge = 1 - (h - 1 - y) / h; // solid at the bottom, gone at the top
         const near = Math.max(0, 1 - Math.hypot(x - ptr.x, y - ptr.y) / 5); // pixels swell under the pointer
-        const level = Math.min(5, Math.floor((edge * 1.3 * (0.5 + noise) - 0.1 + near * 0.85) * 5 + b));
+        const swell = lively ? 0.22 * Math.sin(x * 0.11 - time * 2.4) : 0;
+        const level = Math.min(5, Math.floor((edge * (1.3 + swell) * (0.5 + noise) - 0.1 + near * 0.85) * 5 + b));
         if (level < 1) continue;
         const ramp = Math.floor((x / w + 0.18 * Math.sin(t * 0.25 + y * 0.12 + x * 0.03)) * ramps.length + b);
         const [r, g, bl] = ramps[Math.max(0, Math.min(ramps.length - 1, ramp))][level - 1];
         img.data.set([r, g, bl, 255], (y * w + x) * 4);
+      }
+      if (lively) {
+        for (let i = 0, count = Math.ceil(w / 9); i < count; i++) {
+          const speed = 1.5 + ((i * 7) % 5) / 2;
+          const sy = h - ((time * speed + i * 11) % (h + 3));
+          const sx = Math.round((i * 9 + 3 + Math.sin(time + i) * 2) % w);
+          const colour = ramps[i % ramps.length][4];
+          [...SIGNS[i % SIGNS.length]].forEach((on, n) => {
+            const x = sx + (n % 3), y = Math.round(sy) + Math.floor(n / 3);
+            if (on === '1' && x < w && y >= 0 && y < h) img.data.set([...colour, 255], (y * w + x) * 4);
+          });
+        }
       }
       ctx.putImageData(img, 0, 0);
     };
@@ -64,14 +82,14 @@ export function Dither() {
       addEventListener('pointermove', move);
     }
     return () => { cancelAnimationFrame(raf); resized.disconnect(); themed.disconnect(); removeEventListener('pointermove', move); };
-  }, []);
+  }, [lively]);
   return <canvas ref={ref} className="dither" aria-hidden="true" />;
 }
 
-export function Banner({ title, children }: { title: string; children?: ReactNode }) {
+export function Banner({ title, children, lively }: { title: string; children?: ReactNode; lively?: boolean }) {
   return (
-    <div className="banner">
-      <Dither />
+    <div className={lively ? 'banner lively' : 'banner'}>
+      <Dither lively={lively} />
       <div><h1>{title}</h1>{children && <p>{children}</p>}</div>
     </div>
   );
