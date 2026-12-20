@@ -165,7 +165,8 @@ function Arena({ mode }: { mode: Mode }) {
   }, [game, countdown > 0]);
 
   const match = game.phase === 'playing' || game.phase === 'end' ? game : null;
-  const myName = me?.username ?? (localStorage.guestName?.trim() || 'You');
+  const handle = me?.username ?? localStorage.guestName?.trim();
+  const myName = handle ? `@${handle}` : 'You';
 
   return (
     <div className="battle">
@@ -182,7 +183,7 @@ function Arena({ mode }: { mode: Mode }) {
             <>
               <div className="row versus">
                 <span><Avatar id={myPfp()} size={28} /> {myName} <b>{match.score}</b></span>
-                <span><b>{match.rival.score}</b> {match.rival.name} {label(match.rival.country, false)} <Avatar id={match.rival.pfp} size={28} /></span>
+                <span><b>{match.rival.score}</b> @{match.rival.name} {label(match.rival.country, false)} <Avatar id={match.rival.pfp} size={28} /></span>
               </div>
               <div className="tug" aria-hidden="true">
                 <i style={{ width: `${((match.score + 1) / (match.score + match.rival.score + 2)) * 100}%` }} />
@@ -194,7 +195,7 @@ function Arena({ mode }: { mode: Mode }) {
             <div className="intro" role="status">
               <div className="fighter left"><Avatar id={myPfp()} size={64} /><b>{myName}</b></div>
               <div className="count" key={countdown}>{countdown}</div>
-              <div className="fighter right"><Avatar id={game.rival.pfp} size={64} /><b>{game.rival.name}</b>{label(game.rival.country)}</div>
+              <div className="fighter right"><Avatar id={game.rival.pfp} size={64} /><b>@{game.rival.name}</b>{label(game.rival.country)}</div>
               <div className="wipe" aria-hidden="true">
                 {Array.from({ length: 96 }, (_, i) => <i key={i} style={{ animationDelay: `${((i * 37) % 96) / 140}s` }} />)}
               </div>
