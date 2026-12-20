@@ -16,6 +16,13 @@ function critter(seed: number) {
 }
 
 export function Avatar({ id, size = 40 }: { id: number; size?: number }) {
+  if (id < 0) { // no picture chosen
+    return (
+      <svg className="avatar" viewBox="-1 -1 10 9" width={size} height={size} shapeRendering="crispEdges" role="img" aria-label="No picture" style={{ background: 'var(--muted)' }}>
+        <path fill="#fff" d="M3 0h2v1h1v2H5v1H3V3H2V1h1zM2 5h4v1h1v2H1V6h1z" />
+      </svg>
+    );
+  }
   const { hue, body, rows } = critter(id);
   return (
     <svg className="avatar" viewBox="-1 -1 10 9" width={size} height={size} shapeRendering="crispEdges" role="img" aria-label={`Picture ${id}`} style={{ background: `hsl(${hue} 65% 48%)` }}>

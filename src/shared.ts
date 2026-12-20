@@ -12,6 +12,7 @@ export const PASSWORD = /^.{8,128}$/;
 export const GUEST_NAME = /^[\p{L}\p{N}_ -]{2,16}$/u;
 export const AVATARS = 100_000;
 /** A profile picture number; anything odd becomes the first one. */
+export const NO_PFP = -1; // some computer and sample players have no picture
 export const toPfp = (value: unknown) => {
   const n = Number(value);
   return Number.isInteger(n) && n >= 0 && n < AVATARS ? n : 0;
