@@ -5,19 +5,19 @@ const UPDATED = '20 December 2026';
 export function Privacy() {
   return (
     <>
-      <Banner title="Privacy policy">Last updated {UPDATED}</Banner>
+      <Banner title="Privacy policy" lively>Last updated {UPDATED}</Banner>
       <article className="card legal">
         <h2>What we store</h2>
         <ul>
-          <li><b>Guests:</b> a random player ID and the name you pick, plus your match XP.</li>
-          <li><b>Accounts:</b> your username, email address and a salted hash of your password. We never store the password itself.</li>
+          <li><b>Guests:</b> a random player ID, the name and profile picture you pick, and your match XP.</li>
+          <li><b>Accounts:</b> your username, email address and a salted hash of your password. We never store the password itself. Your picture and match XP are stored too.</li>
           <li><b>Your country</b>, worked out by Cloudflare from your connection.</li>
           <li><b>Your IP address</b> is used to limit sign-up and log-in attempts.</li>
         </ul>
         <h2>What others can see</h2>
-        <p>Your player name, country and XP can appear on the public leaderboard and to your rival during a match. Your email is never shown.</p>
+        <p>Your player name, profile picture, country and XP can appear on the public leaderboard and to your rival during a match. Your email is never shown.</p>
         <h2>Cookies and browser storage</h2>
-        <p>Logging in sets one cookie that lasts 30 days. Your browser also keeps your guest ID, guest name, theme, level and streaks. There are no advertising or analytics cookies.</p>
+        <p>Logging in sets one cookie that lasts 30 days. Your browser also keeps your guest ID, guest name, picture, theme, sound setting, level and streaks. There are no advertising or analytics cookies.</p>
         <h2>Who processes it</h2>
         <p>The service runs on Cloudflare, which hosts it, stores the data, sends the verification email and keeps sampled technical logs. We do not sell your data.</p>
         <h2>How long, and deletion</h2>
@@ -30,7 +30,7 @@ export function Privacy() {
 export function Terms() {
   return (
     <>
-      <Banner title="Terms of use">Last updated {UPDATED}</Banner>
+      <Banner title="Terms of use" lively>Last updated {UPDATED}</Banner>
       <article className="card legal">
         <h2>Computer players</h2>
         <p>If no one is waiting, your rival may be a computer player with a made-up name and country. Matches against them earn you XP, but they are not counted as users or on any leaderboard.</p>
